@@ -272,6 +272,18 @@ func TestRawScanAfterRawPut1(t *testing.T) {
 		assert.Equal(t, expectedKeys[i], kv.Key)
 		assert.Equal(t, append([]byte{233}, expectedKeys[i]...), kv.Value)
 	}
+
+	// Seek to an existing key in the middle and apply the limit from there.
+	scan.StartKey = []byte{3}
+	scan.Limit = 2
+	resp, err = server.RawScan(nil, scan)
+	if !assert.NoError(t, err) || !assert.NotNil(t, resp) || !assert.Len(t, resp.Kvs, 2) {
+		return
+	}
+	assert.Equal(t, []byte{3}, resp.Kvs[0].Key)
+	assert.Equal(t, []byte{233, 3}, resp.Kvs[0].Value)
+	assert.Equal(t, []byte{4}, resp.Kvs[1].Key)
+	assert.Equal(t, []byte{233, 4}, resp.Kvs[1].Value)
 }
 
 func TestRawScanAfterRawDelete1(t *testing.T) {
